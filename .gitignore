@@ -31,3 +31,14 @@ build/
 
 ### VS Code ###
 .vscode/
+/docs
+
+# macOS / local
+.DS_Store
+
+# Local helper or private progress docs (do not publish)
+PROYECTO_ESTADO_FINAL.md
+RESUMEN_PROYECTO.md
+API_TESTING.md
+run.sh
+test-complete-flow.sh
