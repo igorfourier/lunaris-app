@@ -9,5 +9,7 @@ public record PublicBusinessResponse(
         String contactPhone,
         boolean enableStaffSelection,
         int slotDurationMinutes,
+        boolean requireServiceDuration,
+        boolean requireServicePrice,
         List<PublicServiceResponse> services
 ) {}

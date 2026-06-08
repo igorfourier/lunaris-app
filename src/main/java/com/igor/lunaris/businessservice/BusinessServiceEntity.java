@@ -26,10 +26,10 @@ public class BusinessServiceEntity {
     @Column(length = 800)
     private String description;
 
-    @Column(nullable = false, name = "duration_minutes")
+    @Column(name = "duration_minutes")
     private Integer durationMinutes;
 
-    @Column(nullable = false)
+    @Column
     private BigDecimal price;
 
     @Column(nullable = false)

@@ -27,6 +27,14 @@ public class BusinessServiceService {
     public ServiceResponse createService(CurrentUser currentUser, Long businessId, CreateServiceRequest request) {
         Business business = businessService.getBusinessEntityByIdAndValidateOwnership(businessId, currentUser.id());
 
+        // Validate required fields based on business configuration
+        if (business.isRequireServiceDuration() && request.durationMinutes() == null) {
+            throw new IllegalArgumentException("Duration is required for this business type");
+        }
+        if (business.isRequireServicePrice() && request.price() == null) {
+            throw new IllegalArgumentException("Price is required for this business type");
+        }
+
         BusinessServiceEntity serviceEntity = BusinessServiceEntity.builder()
                 .name(request.name())
                 .description(request.description())

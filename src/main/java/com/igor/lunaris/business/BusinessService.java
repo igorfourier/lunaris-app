@@ -92,6 +92,12 @@ public class BusinessService {
         if (request.slotDurationMinutes() != null && request.slotDurationMinutes() > 0) {
             business.setSlotDurationMinutes(request.slotDurationMinutes());
         }
+        if (request.requireServiceDuration() != null) {
+            business.setRequireServiceDuration(request.requireServiceDuration());
+        }
+        if (request.requireServicePrice() != null) {
+            business.setRequireServicePrice(request.requireServicePrice());
+        }
 
         businessRepository.save(business);
         log.info("Business updated: {}", businessId);

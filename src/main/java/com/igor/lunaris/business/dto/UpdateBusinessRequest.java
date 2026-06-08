@@ -21,5 +21,9 @@ public record UpdateBusinessRequest(
 
         Boolean enableStaffSelection,
 
-        Integer slotDurationMinutes
+        Integer slotDurationMinutes,
+
+        Boolean requireServiceDuration,
+
+        Boolean requireServicePrice
 ) {}

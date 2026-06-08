@@ -64,6 +64,8 @@ public class PublicBusinessService {
                 business.getContactPhone(),
                 business.isEnableStaffSelection(),
                 business.getSlotDurationMinutes(),
+                business.isRequireServiceDuration(),
+                business.isRequireServicePrice(),
                 serviceResponses
         );
     }

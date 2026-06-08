@@ -24,6 +24,8 @@ public class BusinessMapper {
                 business.isActive(),
                 business.isEnableStaffSelection(),
                 business.getSlotDurationMinutes(),
+                business.isRequireServiceDuration(),
+                business.isRequireServicePrice(),
                 business.getOwner().getId()
         );
     }

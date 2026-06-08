@@ -43,6 +43,12 @@ public class Business {
     @Column(nullable = false, name = "slot_duration_minutes")
     private int slotDurationMinutes;
 
+    @Column(nullable = false, name = "require_service_duration")
+    private boolean requireServiceDuration;
+
+    @Column(nullable = false, name = "require_service_price")
+    private boolean requireServicePrice;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "owner_id", nullable = false)
     private User owner;
@@ -62,6 +68,9 @@ public class Business {
         if (slotDurationMinutes == 0) {
             slotDurationMinutes = 30;
         }
+        // Default to true for backward compatibility (appointment-based businesses)
+        requireServiceDuration = true;
+        requireServicePrice = true;
     }
 
     @PreUpdate

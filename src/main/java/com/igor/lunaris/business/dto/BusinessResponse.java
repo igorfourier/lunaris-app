@@ -11,5 +11,7 @@ public record BusinessResponse(
         boolean active,
         boolean enableStaffSelection,
         int slotDurationMinutes,
+        boolean requireServiceDuration,
+        boolean requireServicePrice,
         Long ownerId
 ) {}
