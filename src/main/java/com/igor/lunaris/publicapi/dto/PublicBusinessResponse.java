@@ -7,5 +7,7 @@ public record PublicBusinessResponse(
         String description,
         String contactEmail,
         String contactPhone,
+        boolean enableStaffSelection,
+        int slotDurationMinutes,
         List<PublicServiceResponse> services
 ) {}

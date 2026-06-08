@@ -17,5 +17,9 @@ public record UpdateBusinessRequest(
         @Size(max = 30, message = "Contact phone must not exceed 30 characters")
         String contactPhone,
 
-        Boolean active
+        Boolean active,
+
+        Boolean enableStaffSelection,
+
+        Integer slotDurationMinutes
 ) {}

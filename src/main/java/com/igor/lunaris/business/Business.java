@@ -37,6 +37,12 @@ public class Business {
     @Column(nullable = false)
     private boolean active;
 
+    @Column(nullable = false, name = "enable_staff_selection")
+    private boolean enableStaffSelection;
+
+    @Column(nullable = false, name = "slot_duration_minutes")
+    private int slotDurationMinutes;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "owner_id", nullable = false)
     private User owner;
@@ -52,6 +58,9 @@ public class Business {
         createdAt = LocalDateTime.now();
         if (!active) {
             active = true;
+        }
+        if (slotDurationMinutes == 0) {
+            slotDurationMinutes = 30;
         }
     }
 

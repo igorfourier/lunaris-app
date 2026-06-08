@@ -17,6 +17,8 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
     
     List<Appointment> findByBusinessIdAndDate(Long businessId, LocalDate date);
     
+    List<Appointment> findByBusinessIdAndDateAndStaffMemberId(Long businessId, LocalDate date, Long staffMemberId);
+    
     @Query("""
         SELECT a FROM Appointment a
         WHERE a.business.id = :businessId

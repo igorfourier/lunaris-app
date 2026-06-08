@@ -52,6 +52,10 @@ public class Appointment {
     @JoinColumn(name = "service_id", nullable = false)
     private BusinessServiceEntity service;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "staff_member_id")
+    private com.igor.lunaris.staff.StaffMember staffMember;
+
     @Column(nullable = false, name = "created_at")
     private LocalDateTime createdAt;
 

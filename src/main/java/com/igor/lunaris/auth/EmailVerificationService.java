@@ -29,7 +29,7 @@ public class EmailVerificationService {
     private String frontendUrl;
 
     @Transactional
-    public void createAndSendVerificationToken(User user) {
+    public String createAndSendVerificationToken(User user) {
         String token = UUID.randomUUID().toString();
         LocalDateTime expiresAt = LocalDateTime.now().plusHours(24);
 
@@ -46,6 +46,8 @@ public class EmailVerificationService {
         emailService.sendEmailVerification(user.getEmail(), user.getName(), verificationUrl);
         
         log.info("Verification email sent to user: {}", user.getEmail());
+
+        return verificationUrl;
     }
 
     @Transactional
@@ -72,7 +74,7 @@ public class EmailVerificationService {
     }
 
     @Transactional
-    public void resendVerificationEmail(String email) {
+    public String resendVerificationEmail(String email) {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new BadRequestException("No account found with this email"));
 
@@ -80,6 +82,6 @@ public class EmailVerificationService {
             throw new BadRequestException("Email is already verified");
         }
 
-        createAndSendVerificationToken(user);
+        return createAndSendVerificationToken(user);
     }
 }

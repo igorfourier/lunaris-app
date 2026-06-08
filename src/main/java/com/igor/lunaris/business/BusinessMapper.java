@@ -11,7 +11,7 @@ public class BusinessMapper {
     private String frontendUrl;
 
     public BusinessResponse toResponse(Business business) {
-        String publicUrl = frontendUrl + "/book/" + business.getPublicSlug();
+        String publicUrl = frontendUrl + "/b/" + business.getPublicSlug();
         
         return new BusinessResponse(
                 business.getId(),
@@ -22,6 +22,8 @@ public class BusinessMapper {
                 business.getContactEmail(),
                 business.getContactPhone(),
                 business.isActive(),
+                business.isEnableStaffSelection(),
+                business.getSlotDurationMinutes(),
                 business.getOwner().getId()
         );
     }

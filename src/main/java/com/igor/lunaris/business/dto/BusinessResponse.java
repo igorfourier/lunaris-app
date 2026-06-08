@@ -9,5 +9,7 @@ public record BusinessResponse(
         String contactEmail,
         String contactPhone,
         boolean active,
+        boolean enableStaffSelection,
+        int slotDurationMinutes,
         Long ownerId
 ) {}

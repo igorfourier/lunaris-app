@@ -10,6 +10,8 @@ import com.igor.lunaris.user.UserMapper;
 import com.igor.lunaris.user.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -28,9 +30,10 @@ public class AuthService {
     private final UserMapper userMapper;
     private final EmailVerificationService emailVerificationService;
     private final AuthenticationManager authenticationManager;
+    private final Environment environment;
 
     @Transactional
-    public void register(RegisterRequest request) {
+    public EmailVerificationDeliveryResponse register(RegisterRequest request) {
         if (userRepository.existsByEmail(request.email())) {
             throw new ConflictException("Email already registered");
         }
@@ -47,7 +50,9 @@ public class AuthService {
         userRepository.save(user);
         log.info("New user registered: {}", user.getEmail());
 
-        emailVerificationService.createAndSendVerificationToken(user);
+        String verificationUrl = emailVerificationService.createAndSendVerificationToken(user);
+
+        return new EmailVerificationDeliveryResponse(exposeVerificationUrlIfLocal(verificationUrl));
     }
 
     @Transactional(readOnly = true)
@@ -108,7 +113,12 @@ public class AuthService {
         emailVerificationService.verifyEmail(request.token());
     }
 
-    public void resendVerificationEmail(ResendEmailVerificationRequest request) {
-        emailVerificationService.resendVerificationEmail(request.email());
+    public EmailVerificationDeliveryResponse resendVerificationEmail(ResendEmailVerificationRequest request) {
+        String verificationUrl = emailVerificationService.resendVerificationEmail(request.email());
+        return new EmailVerificationDeliveryResponse(exposeVerificationUrlIfLocal(verificationUrl));
+    }
+
+    private String exposeVerificationUrlIfLocal(String verificationUrl) {
+        return environment.acceptsProfiles(Profiles.of("dev", "test")) ? verificationUrl : null;
     }
 }

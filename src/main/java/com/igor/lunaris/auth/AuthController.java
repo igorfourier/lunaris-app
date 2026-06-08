@@ -15,9 +15,9 @@ public class AuthController {
     private final AuthService authService;
 
     @PostMapping("/register")
-    public ResponseEntity<Void> register(@Valid @RequestBody RegisterRequest request) {
-        authService.register(request);
-        return ResponseEntity.status(HttpStatus.CREATED).build();
+    public ResponseEntity<EmailVerificationDeliveryResponse> register(@Valid @RequestBody RegisterRequest request) {
+        EmailVerificationDeliveryResponse response = authService.register(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @PostMapping("/login")
@@ -33,9 +33,9 @@ public class AuthController {
     }
 
     @PostMapping("/resend-verification-email")
-    public ResponseEntity<Void> resendVerificationEmail(@Valid @RequestBody ResendEmailVerificationRequest request) {
-        authService.resendVerificationEmail(request);
-        return ResponseEntity.ok().build();
+    public ResponseEntity<EmailVerificationDeliveryResponse> resendVerificationEmail(@Valid @RequestBody ResendEmailVerificationRequest request) {
+        EmailVerificationDeliveryResponse response = authService.resendVerificationEmail(request);
+        return ResponseEntity.ok(response);
     }
 
     @PostMapping("/refresh")

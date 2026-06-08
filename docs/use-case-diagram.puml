@@ -1,0 +1,93 @@
+@startuml
+top to bottom direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam linetype ortho
+skinparam nodesep 60
+skinparam ranksep 70
+
+actor "Propietario\ndel negocio" as Owner
+actor "Cliente" as Client
+actor "Administrador\ndel sistema" as Admin
+
+rectangle "Lunaris - Sistema de Reservas Multi-Tenant" {
+
+  package "Cuenta del propietario" {
+    usecase "Registrarse" as UC_Register
+    usecase "Iniciar sesión" as UC_Login
+  }
+
+  package "Gestión del negocio" {
+    usecase "Crear negocio" as UC_CreateBusiness
+    usecase "Editar información\ndel negocio" as UC_EditBusiness
+    usecase "Generar link público\ndel negocio" as UC_PublicLink
+  }
+
+  package "Servicios y agenda" {
+    usecase "Configurar servicios" as UC_ManageServices
+    usecase "Configurar horarios\nde atención" as UC_ManageSchedule
+    usecase "Gestionar disponibilidad" as UC_Availability
+    usecase "Gestionar agenda" as UC_ManageCalendar
+  }
+
+  package "Reservas del negocio" {
+    usecase "Ver reservas\nrecibidas" as UC_ViewBookings
+    usecase "Aceptar o rechazar\nreserva" as UC_ManageBookings
+    usecase "Cancelar reserva" as UC_CancelBookingOwner
+  }
+
+  package "Zona pública del cliente" {
+    usecase "Entrar al link público\ndel negocio" as UC_VisitLink
+    usecase "Ver información\ndel negocio" as UC_ViewBusiness
+    usecase "Ver servicios\ndisponibles" as UC_ViewServices
+    usecase "Ver horarios\ndisponibles" as UC_ViewAvailableSlots
+    usecase "Reservar cita" as UC_BookAppointment
+    usecase "Introducir datos\npersonales" as UC_ClientData
+    usecase "Confirmar reserva" as UC_ConfirmBooking
+    usecase "Recibir confirmación\nde reserva" as UC_ReceiveConfirmation
+    usecase "Consultar reserva" as UC_ViewOwnBooking
+    usecase "Cancelar cita" as UC_CancelBookingClient
+  }
+
+  package "Administración" {
+    usecase "Gestionar usuarios" as UC_ManageUsers
+    usecase "Gestionar negocios\nregistrados" as UC_ManageBusinesses
+    usecase "Suspender negocio" as UC_SuspendBusiness
+    usecase "Ver estadísticas\ngenerales" as UC_Stats
+  }
+}
+
+Owner --> UC_Register
+Owner --> UC_Login
+Owner --> UC_CreateBusiness
+Owner --> UC_EditBusiness
+Owner --> UC_ManageServices
+Owner --> UC_ManageSchedule
+Owner --> UC_ManageCalendar
+Owner --> UC_ViewBookings
+
+Client --> UC_VisitLink
+Client --> UC_BookAppointment
+Client --> UC_ViewOwnBooking
+
+Admin --> UC_ManageUsers
+Admin --> UC_ManageBusinesses
+Admin --> UC_Stats
+
+UC_CreateBusiness --> UC_PublicLink : <<include>>
+UC_ManageSchedule --> UC_Availability : <<include>>
+
+UC_VisitLink --> UC_ViewBusiness : <<include>>
+UC_VisitLink --> UC_ViewServices : <<include>>
+
+UC_BookAppointment --> UC_ViewAvailableSlots : <<include>>
+UC_BookAppointment --> UC_ClientData : <<include>>
+UC_BookAppointment --> UC_ConfirmBooking : <<include>>
+UC_ConfirmBooking --> UC_ReceiveConfirmation : <<include>>
+
+UC_ManageBookings ..> UC_ViewBookings : <<extend>>
+UC_CancelBookingOwner ..> UC_ViewBookings : <<extend>>
+UC_CancelBookingClient ..> UC_ViewOwnBooking : <<extend>>
+UC_SuspendBusiness ..> UC_ManageBusinesses : <<extend>>
+
+@enduml

@@ -86,6 +86,12 @@ public class BusinessService {
         if (request.active() != null) {
             business.setActive(request.active());
         }
+        if (request.enableStaffSelection() != null) {
+            business.setEnableStaffSelection(request.enableStaffSelection());
+        }
+        if (request.slotDurationMinutes() != null && request.slotDurationMinutes() > 0) {
+            business.setSlotDurationMinutes(request.slotDurationMinutes());
+        }
 
         businessRepository.save(business);
         log.info("Business updated: {}", businessId);

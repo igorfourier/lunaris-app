@@ -38,15 +38,6 @@ public class AppointmentController {
     }
 
     // Public endpoints
-    @GetMapping("/api/public/{slug}/available-slots")
-    public ResponseEntity<List<AvailableSlotResponse>> getAvailableSlots(
-            @PathVariable String slug,
-            @RequestParam Long serviceId,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
-        List<AvailableSlotResponse> slots = appointmentService.getAvailableSlots(slug, serviceId, date);
-        return ResponseEntity.ok(slots);
-    }
-
     @PostMapping("/api/public/{slug}/appointments")
     public ResponseEntity<AppointmentResponse> createAppointment(
             @PathVariable String slug,
