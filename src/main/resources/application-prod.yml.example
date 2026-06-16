@@ -1,0 +1,52 @@
+# =====================================================
+# PLANTILLA para configuración de producción
+# =====================================================
+# INSTRUCCIONES:
+# 1. Copia este archivo: cp application-prod.yml.example application-prod.yml
+# 2. Rellena tus credenciales reales en application-prod.yml
+# 3. NUNCA subas application-prod.yml a GitHub
+# =====================================================
+
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/lunaris_db?createDatabaseIfNotExist=true
+    username: TU_DB_USERNAME
+    password: TU_DB_PASSWORD
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+
+  flyway:
+    enabled: true
+    baseline-on-migrate: false
+    locations: classpath:db/migration
+
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: TU_EMAIL@gmail.com
+    password: TU_APP_PASSWORD_DE_16_CARACTERES
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+
+app:
+  frontend-url: http://localhost:5173
+  jwt:
+    secret: TU_JWT_SECRET_SEGURO_MAS_DE_32_CARACTERES
+
+twilio:
+  account-sid: TU_TWILIO_ACCOUNT_SID
+  auth-token: TU_TWILIO_AUTH_TOKEN
+  verify-service-sid: TU_TWILIO_VERIFY_SERVICE_SID
+  template-sid:
+
+logging:
+  level:
+    com.igor.lunaris: INFO
+    org.springframework.security: WARN

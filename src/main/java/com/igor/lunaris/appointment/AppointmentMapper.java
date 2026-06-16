@@ -19,7 +19,9 @@ public class AppointmentMapper {
                 appointment.getBusiness().getId(),
                 appointment.getBusiness().getName(),
                 appointment.getService().getId(),
-                appointment.getService().getName()
+                appointment.getService().getName(),
+                appointment.getStaffMember() != null ? appointment.getStaffMember().getId() : null,
+                appointment.getStaffMember() != null ? appointment.getStaffMember().getName() : null
         );
     }
 }

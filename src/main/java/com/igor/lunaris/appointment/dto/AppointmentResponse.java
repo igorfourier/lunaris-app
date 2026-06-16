@@ -15,5 +15,7 @@ public record AppointmentResponse(
         Long businessId,
         String businessName,
         Long serviceId,
-        String serviceName
+        String serviceName,
+        Long staffMemberId,
+        String staffMemberName
 ) {}

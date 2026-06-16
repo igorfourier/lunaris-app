@@ -27,5 +27,7 @@ public record CreateAppointmentRequest(
         LocalDate date,
 
         @NotNull(message = "Start time is required")
-        LocalTime startTime
+        LocalTime startTime,
+        
+        Long staffMemberId
 ) {}

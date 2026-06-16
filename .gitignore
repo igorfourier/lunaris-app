@@ -32,13 +32,43 @@ build/
 ### VS Code ###
 .vscode/
 /docs
+/bruno-collection
 
 # macOS / local
 .DS_Store
 
 # Local helper or private progress docs (do not publish)
+
+# Archivos con credenciales reales - NUNCA subir a GitHub
+src/main/resources/application-prod.yml
+src/main/resources/application-local.yml
 PROYECTO_ESTADO_FINAL.md
 RESUMEN_PROYECTO.md
 API_TESTING.md
 run.sh
 test-complete-flow.sh
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

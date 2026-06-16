@@ -12,6 +12,8 @@ import com.igor.lunaris.common.exception.VerificationException;
 import com.igor.lunaris.schedule.Schedule;
 import com.igor.lunaris.schedule.ScheduleRepository;
 import com.igor.lunaris.security.CurrentUser;
+import com.igor.lunaris.staff.StaffMember;
+import com.igor.lunaris.staff.StaffMemberRepository;
 import com.igor.lunaris.verification.EmailService;
 import com.igor.lunaris.verification.PhoneVerificationProvider;
 import com.igor.lunaris.verification.VerificationChannel;
@@ -34,6 +36,7 @@ public class AppointmentService {
     private final BusinessRepository businessRepository;
     private final BusinessServiceService businessServiceService;
     private final ScheduleRepository scheduleRepository;
+    private final StaffMemberRepository staffMemberRepository;
     private final PhoneVerificationProvider phoneVerificationProvider;
     private final EmailService emailService;
     private final AppointmentMapper appointmentMapper;
@@ -58,11 +61,32 @@ public class AppointmentService {
             throw new BadRequestException("This service is not currently available");
         }
 
+        // Validate staff member if provided
+        StaffMember staffMember = null;
+        if (request.staffMemberId() != null) {
+            staffMember = staffMemberRepository.findById(request.staffMemberId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Staff member not found"));
+            
+            if (!staffMember.getBusiness().getId().equals(business.getId())) {
+                throw new BadRequestException("Staff member does not belong to this business");
+            }
+            
+            if (!staffMember.isActive()) {
+                throw new BadRequestException("This staff member is not currently available");
+            }
+        }
+
         validateAppointmentTime(business.getId(), request.date(), request.startTime(), service.getDurationMinutes());
 
         LocalTime endTime = request.startTime().plusMinutes(service.getDurationMinutes());
 
-        checkForOverlappingAppointments(business.getId(), request.date(), request.startTime(), endTime);
+        checkForOverlappingAppointments(
+            business.getId(), 
+            request.date(), 
+            request.startTime(), 
+            endTime,
+            request.staffMemberId()
+        );
 
         Appointment appointment = Appointment.builder()
                 .customerName(request.customerName())
@@ -74,6 +98,7 @@ public class AppointmentService {
                 .status(AppointmentStatus.PENDING_PHONE_VERIFICATION)
                 .business(business)
                 .service(service)
+                .staffMember(staffMember)
                 .build();
 
         appointmentRepository.save(appointment);
@@ -265,14 +290,29 @@ public class AppointmentService {
         }
     }
 
-    private void checkForOverlappingAppointments(Long businessId, LocalDate date, LocalTime startTime, LocalTime endTime) {
-        boolean hasOverlap = appointmentRepository.existsOverlappingAppointment(
-                businessId,
-                date,
-                startTime,
-                endTime,
-                List.of(AppointmentStatus.CONFIRMED, AppointmentStatus.PENDING_PHONE_VERIFICATION)
-        );
+    private void checkForOverlappingAppointments(Long businessId, LocalDate date, LocalTime startTime, LocalTime endTime, Long staffMemberId) {
+        boolean hasOverlap;
+        
+        if (staffMemberId != null) {
+            // Check overlap only for this specific staff member
+            hasOverlap = appointmentRepository.existsOverlappingAppointmentForStaff(
+                    businessId,
+                    date,
+                    staffMemberId,
+                    startTime,
+                    endTime,
+                    List.of(AppointmentStatus.CONFIRMED, AppointmentStatus.PENDING_PHONE_VERIFICATION)
+            );
+        } else {
+            // Check general overlap for the business
+            hasOverlap = appointmentRepository.existsOverlappingAppointment(
+                    businessId,
+                    date,
+                    startTime,
+                    endTime,
+                    List.of(AppointmentStatus.CONFIRMED, AppointmentStatus.PENDING_PHONE_VERIFICATION)
+            );
+        }
 
         if (hasOverlap) {
             throw new BadRequestException("This time slot is not available");

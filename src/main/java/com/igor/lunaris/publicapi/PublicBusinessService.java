@@ -2,6 +2,7 @@ package com.igor.lunaris.publicapi;
 
 import com.igor.lunaris.appointment.Appointment;
 import com.igor.lunaris.appointment.AppointmentRepository;
+import com.igor.lunaris.appointment.AppointmentStatus;
 import com.igor.lunaris.business.Business;
 import com.igor.lunaris.business.BusinessRepository;
 import com.igor.lunaris.businessservice.BusinessServiceEntity;
@@ -120,11 +121,20 @@ public class PublicBusinessService {
         }
 
         // Obtener las citas existentes para ese día y empleado (si está especificado)
+        // Solo considerar appointments confirmados o pendientes de verificación
         List<Appointment> existingAppointments;
         if (staffId != null) {
-            existingAppointments = appointmentRepository.findByBusinessIdAndDateAndStaffMemberId(business.getId(), date, staffId);
+            existingAppointments = appointmentRepository.findByBusinessIdAndDateAndStaffMemberId(business.getId(), date, staffId)
+                    .stream()
+                    .filter(apt -> apt.getStatus() == AppointmentStatus.CONFIRMED || 
+                                   apt.getStatus() == AppointmentStatus.PENDING_PHONE_VERIFICATION)
+                    .toList();
         } else {
-            existingAppointments = appointmentRepository.findByBusinessIdAndDate(business.getId(), date);
+            existingAppointments = appointmentRepository.findByBusinessIdAndDate(business.getId(), date)
+                    .stream()
+                    .filter(apt -> apt.getStatus() == AppointmentStatus.CONFIRMED || 
+                                   apt.getStatus() == AppointmentStatus.PENDING_PHONE_VERIFICATION)
+                    .toList();
         }
 
         // Generar todos los slots (disponibles y ocupados)

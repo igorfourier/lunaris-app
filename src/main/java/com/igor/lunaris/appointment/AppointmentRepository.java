@@ -17,7 +17,17 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
     
     List<Appointment> findByBusinessIdAndDate(Long businessId, LocalDate date);
     
-    List<Appointment> findByBusinessIdAndDateAndStaffMemberId(Long businessId, LocalDate date, Long staffMemberId);
+    @Query("""
+        SELECT a FROM Appointment a
+        WHERE a.business.id = :businessId
+          AND a.date = :date
+          AND a.staffMember.id = :staffMemberId
+    """)
+    List<Appointment> findByBusinessIdAndDateAndStaffMemberId(
+            @Param("businessId") Long businessId,
+            @Param("date") LocalDate date,
+            @Param("staffMemberId") Long staffMemberId
+    );
     
     @Query("""
         SELECT a FROM Appointment a
@@ -44,6 +54,25 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
     boolean existsOverlappingAppointment(
             @Param("businessId") Long businessId,
             @Param("date") LocalDate date,
+            @Param("startTime") LocalTime startTime,
+            @Param("endTime") LocalTime endTime,
+            @Param("statuses") Collection<AppointmentStatus> statuses
+    );
+    
+    @Query("""
+        SELECT COUNT(a) > 0
+        FROM Appointment a
+        WHERE a.business.id = :businessId
+          AND a.date = :date
+          AND a.staffMember.id = :staffMemberId
+          AND a.status IN :statuses
+          AND :startTime < a.endTime
+          AND :endTime > a.startTime
+    """)
+    boolean existsOverlappingAppointmentForStaff(
+            @Param("businessId") Long businessId,
+            @Param("date") LocalDate date,
+            @Param("staffMemberId") Long staffMemberId,
             @Param("startTime") LocalTime startTime,
             @Param("endTime") LocalTime endTime,
             @Param("statuses") Collection<AppointmentStatus> statuses
